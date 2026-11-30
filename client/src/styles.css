@@ -29,6 +29,11 @@
 .task-badge.stuck{background:#ffe9e8;color:#a32e29;cursor:pointer}
 .task-badge.unknown-lock{background:#eef1f5;color:#5b687b;cursor:pointer}
 .task-badge.gate-off{background:#fff6df;color:#8a5a00}
+.task-badge.e2e{display:block;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-badge.e2e-pending{background:#eef1f5;color:#5b687b}.task-badge.e2e-running{background:#e6f0ff;color:#1f4f99}.task-badge.e2e-passed{background:#e4f6e8;color:#1f6b35}
+.task-badge.e2e-failed{background:#ffe9e8;color:#a32e29}.task-badge.e2e-waiting{background:#fff6df;color:#8a5a00}.task-badge.e2e-environment{background:#fdeedd;color:#93500b}
+.e2e-section .section-head .task-badge{margin:0;font-size:11px}.e2e-rows{margin:8px 0;display:grid;gap:4px}.e2e-rows div{display:flex;gap:10px;font-size:12px}.e2e-rows dt{min-width:150px;color:#5b687b}.e2e-rows dd{margin:0;overflow-wrap:anywhere}
+.e2e-build{display:inline-block;font-size:12px;margin:4px 0 8px}.e2e-list{font-size:12px;margin:6px 0}.e2e-list ul{margin:4px 0;padding:0 18px;text-align:left}.e2e-list li{overflow-wrap:anywhere}.e2e-list.bad small{color:#a32e29}
 .blocker-hint{color:#ae4944;font-size:9px;display:block;margin-top:2px}
 .recovery-panel .recovery-explain{font-size:13px;font-weight:700;color:#a32e29;margin:0 0 6px}
 .recovery-panel .recovery-hint{font-size:11px;color:#6e7989;margin:0 0 4px}

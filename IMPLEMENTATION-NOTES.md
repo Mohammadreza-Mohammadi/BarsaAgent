@@ -77,3 +77,16 @@ gated on the user confirming TOOLING-035 is merged into Manager. See README «ک
 - `sync` در settings.json: ask بر allow می‌چربد (deny ← ask ← allow)؛ پس ask فقط `Bash(./barsa sync)` ِ دقیق است و allow فقط
   `sync --dry-run` و `sync --status` (ثابت `READ_FORMS`).
 - config ِ اختیاری: `logs.errFile` (مسیر kanban.err.log برای `diag --system`؛ پیش‌فرض `<پوشه‌ی برنامه>-logs/kanban.err.log`).
+
+## مرحله‌ی TESTING ِ Manager در کانبان (TOOLING-062/063)
+
+- ستون ِ «تست» برای state ِ `testing` (بین ِ «پیاده‌سازی» و «بازبینی»)؛ پیش از این، این تسک‌ها در «Stateهای ناشناخته» می‌آمدند.
+- نشان ِ روی کارت از `tasks[].e2e`: منتظر ِ شروع، در صف ِ Jenkins، در حال تست (با شماره‌ی build)، سبز، قرمز، مشکل ِ محیط، منتظر ِ تستر.
+- «منتظر ِ تستر» (`blocker.kind: awaiting-test`، `stage: e2e`) برچسب و راهنما دارد و دلیلش (`missing` | `duplicate` | `preflight`) کنار ِ برچسب می‌آید؛
+  مشکل ِ محیطی ِ همین مرحله در فهرست ِ متوقف‌ها «(مرحله‌ی تست)» می‌گیرد.
+- بخش ِ «تست ِ E2E» در جزئیات ِ تسک: وضعیت، attempt و commit ِ تست‌شده، لینک ِ build، شمارش ِ تست‌ها، و در مسیر ِ تستر نام ِ فایل ِ سناریو و نسخه‌ی
+  مخزن ِ سناریوها؛ به‌علاوه‌ی تست‌های شکست‌خورده، Caseهای بی‌تست، ایرادهای پیش از اجرا و خطای کلاینت.
+- فقط نمایش: هیچ تصمیمی از روی این داده گرفته نمی‌شود؛ رفع ِ blocker همان `actions.unblock` ِ Manager است. مقدار ِ ناشناخته (outcome یا reason ِ
+  تازه) همان‌طور نشان داده می‌شود. تسک ِ بدون ِ `e2e` (Manager ِ قدیمی‌تر یا E2E ِ خاموش) چیزی اضافه نمی‌گیرد.
+- منطق در `client/src/app/task-e2e.ts` (خالص، با تست ِ `server/test/task-e2e.test.js`)، نمایش در `task-e2e.component.ts`.
+- سنجیده شد: build، ۸ تست ِ تازه، و نگاه در مرورگر با Manager ِ ساختگی و ۹ تسک ِ نمونه. **سنجیده نشد:** داده‌ی یک تسک ِ واقعی در `testing`.
