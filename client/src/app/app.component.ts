@@ -10,6 +10,8 @@ import { MaintenanceComponent } from './maintenance.component';
 import { BundlesComponent } from './bundles.component';
 import { AuditComponent, EnvHealthComponent } from './env-health.component';
 import { TaskOpsComponent } from './task-ops.component';
+import { TaskE2eComponent } from './task-e2e.component';
+import { E2eBadge, awaitingTestReasonLabel, e2eBadge, isAwaitingTest, isE2eBlocker } from './task-e2e';
 import { TaskRuntimeComponent } from './task-runtime.component';
 import { RuntimePickerComponent } from './runtime-picker.component';
 import { attemptRunMode, lockNeedsForce, lockStatus } from './task-health';
@@ -42,6 +44,8 @@ const LANES = [
   { title: 'طراحی', states: ['architecture', 'needs-clarification', 'needs-investigation', 'failed'] },
   { title: 'آماده', states: ['ready'] },
   { title: 'پیاده‌سازی', states: ['implementing', 'rejected'] },
+  // TOOLING-062 ِ Manager: مرحله‌ی TESTING (Jenkins) بین ِ پیاده‌سازی و بازبینی؛ هیچ agentی در آن اجرا نمی‌شود.
+  { title: 'تست', states: ['testing'] },
   { title: 'بازبینی', states: ['review'] },
   { title: 'تأییدشده', states: ['approved', 'integrating', 'conflict'] },
   { title: 'منتظر ثبت در تی‌اف‌اس', states: ['awaiting-external-checkin'] },
@@ -79,6 +83,8 @@ const BLOCKER_LABELS: Record<string, { label: string; hint: string }> = {
   'unsatisfiable-gate': { label: 'گیت غیرقابل‌عبور', hint: 'شرط verification با تنظیمات فعلی repository.yaml قابل برآورده‌شدن نیست.' },
   'rebase-conflict': { label: 'تداخل rebase', hint: 'rebase خودکار conflict داد — نیاز به rebase دستی یا بررسی انسانی دارد.' },
   'spec-churn': { label: 'نوسان spec', hint: 'چرخه‌ی respec زیاد تکرار شده — spec را مستقیم بررسی کن.' },
+  // TOOLING-063 ِ Manager: سناریوی تستر برای این issue هنوز آماده نیست (blocker.stage=e2e، reason: missing | duplicate | preflight).
+  'awaiting-test': { label: 'منتظر ِ تستر', hint: 'سناریوی تست ِ این issue هنوز آماده نیست — خطای کد یا محیط نیست. بعد از آماده‌شدن، رفع blocker بزن.' },
   'needs-human': { label: 'منتظر ِ تصمیم ِ انسان', hint: 'Reviewer سؤال دارد یا دو بار با همان مشکل رد کرده — خطای فنی نیست.' },
   'attempts-exhausted': { label: 'سقف تلاش‌ها', hint: 'شمارنده‌ی سراسری attempts پر شده — task را ببند یا بودجه را دستی زیاد کن.' }
 };
@@ -96,7 +102,7 @@ type Panel = 'task' | 'action' | 'issues' | 'create' | 'recovery' | 'checkin' | 
 @Component({
   selector: 'ba-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, LoginComponent, ConsoleComponent, MaintenanceComponent, BundlesComponent, EnvHealthComponent, AuditComponent, TaskOpsComponent, TaskRuntimeComponent, RuntimePickerComponent, ArchiveComponent, AttachmentPickerComponent, TaskAttachmentsComponent, ManualTestsComponent, TaskDependenciesComponent, ExternalChangesetComponent],
+  imports: [CommonModule, FormsModule, LoginComponent, ConsoleComponent, MaintenanceComponent, BundlesComponent, EnvHealthComponent, AuditComponent, TaskOpsComponent, TaskE2eComponent, TaskRuntimeComponent, RuntimePickerComponent, ArchiveComponent, AttachmentPickerComponent, TaskAttachmentsComponent, ManualTestsComponent, TaskDependenciesComponent, ExternalChangesetComponent],
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit, OnDestroy {
@@ -515,7 +521,15 @@ export class AppComponent implements OnInit, OnDestroy {
     try { await navigator.clipboard.writeText(command); this.info.set('دستور merge کپی شد.'); }
     catch { this.error.set('کپی خودکار ممکن نشد؛ دستور را دستی انتخاب کن.'); }
   }
-  blockerLabel(t: Task): string { const kind = t.blocker?.kind || ''; return BLOCKER_LABELS[kind]?.label ?? kind ?? '—'; }
+  /** نشان ِ مرحله‌ی TESTING روی کارت (فقط نمایش؛ منطق در task-e2e.ts). */
+  e2eBadge(t: Task): E2eBadge | null { return e2eBadge(t); }
+  blockerLabel(t: Task): string {
+    const kind = t.blocker?.kind || '';
+    const label = BLOCKER_LABELS[kind]?.label ?? kind ?? '—';
+    // مرحله‌ی TESTING: دلیل ِ «منتظر ِ تستر» و اینکه مشکل ِ محیط مال ِ همین مرحله است، در همان فهرست ِ متوقف‌ها دیده شود.
+    if (isAwaitingTest(t)) return `${label} — ${awaitingTestReasonLabel(t.blocker?.reason)}`;
+    return isE2eBlocker(t) ? `${label} (مرحله‌ی تست)` : label;
+  }
   blockerHint(t: Task): string { const kind = t.blocker?.kind || ''; return BLOCKER_LABELS[kind]?.hint ?? ''; }
   disabledGatesTitle(t: Task): string { return (t.verify?.disabled ?? []).map(d => d.gate).join('، '); }
   stuckReasonsLabel(t: Task): string {

@@ -110,6 +110,7 @@
           <span class="task-badge stuck" *ngIf="t.health?.stuck" [title]="stuckReasonsTitle(t)" (click)="openRecovery(t, $event)">🔒 گیرکرده — {{stuckReasonsLabel(t)}}</span>
           <span class="task-badge unknown-lock" *ngIf="!t.health?.stuck && t.health?.transitionLock?.alive === null" [title]="'قفل هست ولی زنده/مرده بودنش نامشخص است (pid یا host نامعتبر) — قرمز نیست چون اثبات نشده.'" (click)="openRecovery(t, $event)">؟ قفل نامشخص</span>
           <span class="task-badge gate-off" *ngIf="t.verify?.disabled?.length" [title]="'گیت‌های غیرفعال: ' + disabledGatesTitle(t)">⚠ گیت غیرفعال</span>
+          <span *ngIf="e2eBadge(t) as eb" [class]="'task-badge e2e e2e-' + eb.tone" [title]="eb.title">{{eb.text}}</span>
           <div class="run-badge" *ngIf="isRunning(t)"><span></span> در حال اجرا</div>
           <div class="queue-badge" *ngIf="isQueued(t)">⌛ در صف · {{queuePosition(t) || '—'}}</div>
           <div class="scope-conflict" *ngIf="conflictTasks(t).length">⚠ تداخل scope با {{conflictTasks(t).length}} task</div>
@@ -476,6 +477,7 @@
 
       <ng-container *ngIf="taskTab() === 'overview'">
 
+      <ba-task-e2e [task]="t"></ba-task-e2e>
       <ba-task-ops [repoId]="repoId()" [task]="t" [running]="running()[t.id]" [events]="events()" [actionsVersion]="actionsVersion()" (changed)="onRuntimeChanged()"></ba-task-ops>
 
       <ba-task-runtime [repoId]="repoId()" [task]="t" [running]="running()[t.id]" [events]="events()" (changed)="onRuntimeChanged()"></ba-task-runtime>

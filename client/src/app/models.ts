@@ -1,3 +1,5 @@
+import type { E2eInfo } from './task-e2e';
+
 export interface HumanGate {
   kind: 'spec-approval' | 'clarification' | 'merge-approval' | 'dependency-approval' | string;
   artifact?: string | null;
@@ -289,6 +291,8 @@ export interface Task {
   tests?: TestsInfo | null;
   /** TOOLING-050 د: پیوست‌ها (فایل‌ها بیرون از git، زیر attachments.root ِ Manager). */
   attachments?: TaskAttachments | null;
+  /** TOOLING-062/063: مرحله‌ی TESTING (Jenkins). null = هیچ‌وقت ارزیابی نشده؛ غایب = Manager قدیمی‌تر. نمایش: task-e2e.ts. */
+  e2e?: E2eInfo | null;
   /** TOOLING-050 هـ: فقط وقتی دروازه باز است؛ وگرنه null. */
   dependencyApproval?: DependencyApproval | null;
   /** وابستگی‌های ِ تأییدشده (manifest.dependencies.add). */
