@@ -7,7 +7,7 @@ import {
   duplicateText, runtimeInvalidText, roleOrder, RUNTIME_FINISHED_STATES
 } from '../../client/src/app/runtime.ts';
 import {
-  KNOWN_ACTION_KEYS, ACTION_PLACEMENT, opsButtons, unknownActionKeys, activeActionKeys, renderedActionKeys, canRetryProvision, provisionStageText, PROVISION_STAGE_TEXT,
+  KNOWN_ACTION_KEYS, ACTION_PLACEMENT, opsButtons, unknownActionKeys, activeActionKeys, renderedActionKeys, canRetryProvision, provisionStageText, provisionStageHint, PROVISION_STAGE_TEXT,
   SELF_RESUMING_ACTIONS, AUTO_RESUME_ACTIONS
 } from '../../client/src/app/task-actions.ts';
 import { FINISHED_STATES } from '../../client/src/app/task-archive.ts';
@@ -286,6 +286,20 @@ test('retryProvision / recover: دکمه‌ی ops؛ retryInstall فقط alias (�
   assert.match(PROVISION_STAGE_TEXT['worktree-baseline'], /verify\.build/);
   assert.match(provisionStageText(null), /provisioning/);
   assert.ok(SELF_RESUMING_ACTIONS.includes('retry-provision') && !AUTO_RESUME_ACTIONS.includes('retryProvision'));
+});
+
+test('خط ِ «دوباره امتحان کن در این stage» فقط با خود ِ دکمه می‌آید؛ blocker ِ stage ِ e2e آن را ندارد', () => {
+  const provisioning = { actions: { retryProvision: true }, blocker: { kind: 'tooling', stage: 'install' } };
+  assert.equal(provisionStageHint(provisioning), PROVISION_STAGE_TEXT.install);
+  assert.equal(provisionStageHint({ actions: { retryInstall: true }, blocker: { stage: 'build' } }), PROVISION_STAGE_TEXT.build);
+  // «منتظر ِ تستر» (Manager: kind=awaiting-test, stage=e2e, retryProvision=false): نه دکمه هست، نه provisioning دوباره اجرا می‌شود
+  const awaitingTest = { actions: { unblock: true, retryProvision: false, retryInstall: false }, blocker: { kind: 'awaiting-test', stage: 'e2e', reason: 'missing' } };
+  assert.equal(provisionStageHint(awaitingTest), null);
+  // stage ِ provisioning ولی دکمه خاموش (یا Manager ِ بدون ِ actions) ← خطی که به دکمه‌ی ناموجود اشاره کند نشان داده نمی‌شود
+  assert.equal(provisionStageHint({ actions: { retryProvision: false }, blocker: { stage: 'install' } }), null);
+  assert.equal(provisionStageHint({ blocker: { stage: 'install' } }), null);
+  assert.equal(provisionStageHint({ actions: { retryProvision: true }, blocker: { kind: 'tooling' } }), null);
+  assert.equal(provisionStageHint(null), null);
 });
 
 test('اکشن ِ ناشناخته: دکمه‌ی غیرفعال با نام خودش و «در کانبان پشتیبانی نمی‌شود»', () => {

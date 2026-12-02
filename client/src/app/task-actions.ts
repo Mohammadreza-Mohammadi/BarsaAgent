@@ -119,6 +119,16 @@ export function canRetryProvision(task: Pick<Task, 'actions'> | null | undefined
   return can(task, 'retryProvision') || can(task, 'retryInstall');
 }
 
+/**
+ * خط ِ «دوباره امتحان کن در این stage: …» زیر ِ کارت ِ blocker. فقط وقتی معنا دارد که خود ِ دکمه هست: Manager آن را فقط برای
+ * stageهای provisioning روشن می‌کند. blocker ِ stage ِ دیگر (مثل `e2e` ِ «منتظر ِ تستر») دکمه ندارد و provisioning هم دوباره اجرا نمی‌شود.
+ * null = چیزی نشان نده.
+ */
+export function provisionStageHint(task: Pick<Task, 'actions' | 'blocker'> | null | undefined): string | null {
+  const stage = task?.blocker?.stage;
+  return stage && canRetryProvision(task) ? provisionStageText(stage) : null;
+}
+
 export const KNOWN_ACTION_KEYS: readonly string[] = Object.keys(ACTION_PLACEMENT);
 
 const OPS_ORDER: ReadonlyArray<{ key: BooleanAction | ListAction; id: ButtonId }> = [

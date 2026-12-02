@@ -6,7 +6,7 @@ import { ApiService } from './api.service';
 import { AgentEvent, HealthStatus, RecheckResult, RunRecord, RunningTask, Task } from './models';
 import { failedWrites, lockNeedsForce, suggestedRecovery } from './task-health';
 import { needsHumanInfo, spddStories, spddText } from './task-extras';
-import { CardButton, allowed, can, conflictFiles, hasActions, opsButtons, provisionStageText, raiseLimitFields, supportsRaiseLimitList, unknownActionKeys } from './task-actions';
+import { CardButton, allowed, can, conflictFiles, hasActions, opsButtons, provisionStageHint, provisionStageText, raiseLimitFields, supportsRaiseLimitList, unknownActionKeys } from './task-actions';
 
 type Pending =
   | 'abandon' | 'cancel' | 'void' | 'unlock' | 'unblock' | 'retry-rebase' | 'raise-limit' | 'close-orphan'
@@ -143,7 +143,7 @@ const HINTS: Partial<Record<Pending, string>> = {
         <div class="conflict-card blocker-card">
           <b>⛔ مسدود: {{ b.stage || b.kind }}@if (b.step) { — گام: <code dir="ltr">{{ b.step }}</code> }</b>
           @if (b.detail) { <p>{{ b.detail }}</p> }
-          @if (b.stage) { <small>«دوباره امتحان کن» در این stage: {{ stageText() }}</small> }
+          @if (stageHint(); as retryHint) { <small>«دوباره امتحان کن» در این stage: {{ retryHint }}</small> }
           @if (b.log) {
             <small>لاگ کامل: <code dir="ltr">{{ b.log }}</code>
               @if (logArtifact(); as rel) { <button class="link-button" (click)="loadLog(rel)">نمایش</button> }</small>
@@ -322,6 +322,8 @@ export class TaskOpsComponent {
   needsHumanView() { return needsHumanInfo(this.task(), this.events()); }
   spdd() { return spddStories(this.task()).map(story => ({ text: spddText(story), dir: story.dir })); }
   stageText(): string { return provisionStageText(this.task().blocker?.stage); }
+  /** خط ِ راهنمای کارت ِ blocker؛ null وقتی دکمه‌ی «دوباره امتحان کن» برای این blocker نیست (مثلاً stage ِ e2e). */
+  stageHint(): string | null { return provisionStageHint(this.task()); }
   /** `blocker.log` وقتی زیر پوشه‌ی خود ِ تسک است از راه artifact خوانده می‌شود؛ وگرنه فقط مسیر نشان داده می‌شود. */
   logArtifact(): string | null {
     const log = this.task().blocker?.log?.replace(/\\/g, '/');
